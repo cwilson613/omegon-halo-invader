@@ -1,4 +1,5 @@
 /target/
+/dist/
 /.omegon/
 *.tmp
 __pycache__/

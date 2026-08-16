@@ -4,6 +4,13 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
 license = "GPL-3.0-only"
+readme = "README.md"
+repository = "https://github.com/cwilson613/omegon-halo-invader"
+homepage = "https://github.com/cwilson613/omegon-halo-invader"
+documentation = "https://github.com/cwilson613/omegon-halo-invader#readme"
+keywords = ["halo", "halo-ce", "omegon", "invader"]
+categories = ["development-tools"]
+publish = false
 description = "Typed, policy-constrained Invader workflows for Omegon"
 
 [dependencies]

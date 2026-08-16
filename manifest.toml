@@ -1,7 +1,7 @@
 [extension]
 name = "omegon-halo-invader"
 version = "0.1.0"
-description = "Typed, policy-constrained Halo legacy workflows powered by Invader 0.55.0"
+description = "Typed, policy-constrained Invader workflows for Omegon"
 sdk_version = "0.25"
 
 [runtime]
