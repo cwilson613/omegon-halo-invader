@@ -29,8 +29,8 @@ def main():
         bins, reads, writes = root / "bin", root / "read", root / "write"
         for directory in (bins, reads, writes):
             directory.mkdir()
-        executable(bins / "invader-info", 'if [ "$1" = "--version" ]; then echo "Invader 0.55.0"; else echo "Name: synthetic"; echo "Engine: pc"; echo "Build: test"; fi\n')
-        executable(bins / "invader-build", 'echo "Invader 0.55.0"\n')
+        executable(bins / "invader-info", 'if [ "$1" = "-i" ]; then echo "Invader 0.55.0.r4134.33518109"; else echo "Name: synthetic"; echo "Engine: pc"; echo "Build: test"; fi\n')
+        executable(bins / "invader-build", 'echo "Invader 0.55.0.r4134.33518109"\n')
         map_path = reads / "synthetic.map"
         scenario_path = reads / "tutorial.scenario"
         map_path.write_bytes(b"project-authored synthetic fixture")

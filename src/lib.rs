@@ -80,12 +80,14 @@ impl HaloInvader {
         let mut tools = Vec::new();
         for name in ["invader-info", "invader-build"] {
             let executable = policy.executable(name).map_err(Error::invalid_params)?;
-            let output = run_bounded(&executable, &["--version"], PROBE_TIMEOUT).await?;
+            let output = run_bounded(&executable, &["-i"], PROBE_TIMEOUT).await?;
             let observed = first_nonempty_line(&output.stdout).unwrap_or_default();
-            if !contains_exact_version(observed, QUALIFIED_VERSION) {
+            if !matches_qualified_identity(observed) {
                 return Err(Error::new(
                     ErrorCode::VersionMismatch,
-                    format!("{name} did not report qualified Invader version {QUALIFIED_VERSION}"),
+                    format!(
+                        "{name} did not report qualified Invader identity {QUALIFIED_VERSION}.r4134.33518109"
+                    ),
                 ));
             }
             tools
@@ -254,9 +256,8 @@ fn parse_config(values: &HashMap<String, Value>) -> Result<ConfigSnapshot, Strin
     Ok(snapshot)
 }
 
-fn contains_exact_version(line: &str, version: &str) -> bool {
-    line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '-'))
-        .any(|token| token == version)
+fn matches_qualified_identity(line: &str) -> bool {
+    line == "Invader 0.55.0.r4134.33518109"
 }
 fn first_nonempty_line(text: &str) -> Option<&str> {
     text.lines().map(str::trim).find(|line| !line.is_empty())
@@ -286,10 +287,13 @@ fn tool_definitions() -> Value {
 mod tests {
     use super::*;
     #[test]
-    fn version_match_is_exact() {
-        assert!(contains_exact_version("Invader 0.55.0", "0.55.0"));
-        assert!(!contains_exact_version("Invader 0.55.0-dev", "0.55.0"));
-        assert!(!contains_exact_version("0.55.01", "0.55.0"));
+    fn qualified_identity_match_is_exact() {
+        assert!(matches_qualified_identity("Invader 0.55.0.r4134.33518109"));
+        assert!(!matches_qualified_identity("Invader 0.55.0"));
+        assert!(!matches_qualified_identity("Invader 0.55.0.r4134.ffffffff"));
+        assert!(!matches_qualified_identity(
+            "Invader 0.55.0.r4134.33518109-dev"
+        ));
     }
     #[test]
     fn parses_stable_key_value_observations() {
