@@ -1,0 +1,35 @@
+[extension]
+name = "omegon-halo-invader"
+version = "0.1.0"
+description = "Typed, policy-constrained Halo legacy workflows powered by Invader 0.55.0"
+sdk_version = "0.25"
+
+[runtime]
+type = "native"
+binary = "target/release/omegon-halo-invader"
+
+[startup]
+ping_method = "get_tools"
+timeout_ms = 5000
+
+[config.invader_bin_dir]
+type = "text"
+label = "Invader executable directory"
+description = "Absolute directory containing the qualified Invader 0.55.0 executables"
+required = true
+
+[config.read_roots]
+type = "text"
+label = "Allowed input roots"
+description = "One absolute Halo data, tags, maps, or scenario root per line"
+required = true
+
+[config.write_roots]
+type = "text"
+label = "Allowed output roots"
+description = "One absolute staging or output directory per line; must not overlap an input root"
+required = true
+
+[[skills]]
+name = "invader"
+path = "skills/invader/skill.md"
