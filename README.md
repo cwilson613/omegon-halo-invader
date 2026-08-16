@@ -1,35 +1,81 @@
 # omegon-halo-invader
 
-A GPL-3.0-only Omegon extension exposing typed, bounded workflows from Invader **0.55.0** (`33518109f2d7d1694a41b4ea7e957d244eb1866f`). Invader remains a separately installed process suite; no Invader or Halo content is vendored here.
+[![CI](https://github.com/cwilson613/omegon-halo-invader/actions/workflows/ci.yml/badge.svg)](https://github.com/cwilson613/omegon-halo-invader/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/cwilson613/omegon-halo-invader)](https://github.com/cwilson613/omegon-halo-invader/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 
-## Supported contracts
+A work-in-progress [Omegon](https://github.com/styrene-lab/omegon) extension that exposes selected [Invader](https://github.com/SnowyMouse/invader) workflows through typed, bounded contracts.
 
-- `halo_invader_probe` verifies exact executable names and release version.
-- `halo_invader_map_inspect` executes an explicit `invader-info --type overview <map>` query and returns extension-owned JSON.
-- `halo_invader_build_plan` validates a scenario and tags directory, maps the high-level Xbox/PC/MCC selection to an explicit Invader target, and previews the complete normalized invocation without mutation.
+This project is usable for the contracts listed below, but it is not a complete wrapper around Invader. `main` stays live, and release tags mark working checkpoints as the extension grows.
 
-Build apply and extraction are unavailable. Ringhopper remains the preferred structured read-only inspector; this extension owns legacy construction and transformation workflows.
+## What works now
 
-Invader 0.55.0 contains 26 user-facing programs. The initial three extension contracts are a deliberately narrow qualified subset, not an accounting of the suite. See [`docs/invader-0.55.0-tool-inventory.md`](docs/invader-0.55.0-tool-inventory.md) for the complete frontend matrix, mutation classification, qualification state, and prioritized contract roadmap.
+| Tool | Status | Behavior |
+|---|---|---|
+| `halo_invader_probe` | Implemented and tested | Verifies fixed executable names and the exact qualified Invader release identity. |
+| `halo_invader_map_inspect` | Implemented and fixture-qualified | Runs the fixed `invader-info --type overview <map>` query and returns extension-owned JSON. |
+| `halo_invader_build_plan` | Implemented and tested | Validates an Xbox, PC, or MCC cache-build request and previews the complete normalized invocation without executing it. |
 
-## Configuration
+The qualified Invader baseline is **0.55.0** at source commit `33518109f2d7d1694a41b4ea7e957d244eb1866f`.
 
-`invader_bin_dir` is an absolute directory containing qualified executables. `read_roots` and `write_roots` are newline-separated absolute directories. They must exist, be canonicalizable, and not overlap. Inputs resolve beneath read roots; future outputs resolve beneath distinct write roots.
+Build apply, extraction, and mutating workflows are not exposed yet. Invader 0.55.0 contains 26 user-facing programs; the current three contracts are the first useful slice, not the intended final surface. The [complete frontend inventory and roadmap](docs/invader-0.55.0-tool-inventory.md) records what exists, its mutation risk, and likely implementation order.
 
-## Build and install
+Ringhopper remains the preferred structured read-only Halo inspector. This extension focuses on Invader-specific compatibility, construction, and transformation workflows.
+
+## Install a release
+
+Download the archive and `SHA256SUMS` from the [latest release](https://github.com/cwilson613/omegon-halo-invader/releases/latest), then verify and install it:
 
 ```sh
+sha256sum -c SHA256SUMS
+tar -xzf omegon-halo-invader-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+omegon extension install ./omegon-halo-invader-0.1.0
+```
+
+The published binary currently targets `x86_64-unknown-linux-gnu`. You can build from source on other supported Rust platforms.
+
+Invader is a separate installation and is **not bundled**. Build or obtain Invader 0.55.0 from the qualified source revision above and place the required executables in a dedicated directory.
+
+## Build from source
+
+Requires Rust 1.82 or newer.
+
+```sh
+git clone https://github.com/cwilson613/omegon-halo-invader.git
+cd omegon-halo-invader
 cargo build --locked --release
 omegon extension install .
 ```
 
-During installation, configure `invader_bin_dir` with the directory containing the separately installed, qualified Invader executables. Configure `read_roots` and `write_roots` as distinct absolute directory sets. The extension package includes its Invader workflow skill and registers it automatically.
+The extension package includes its Invader workflow skill and registers it automatically.
 
-Invader binaries are not bundled. Build or obtain Invader 0.55.0 from the qualified source commit `33518109f2d7d1694a41b4ea7e957d244eb1866f`, then independently establish binary provenance appropriate to your environment. The extension's exact identity probe is a compatibility boundary, not cryptographic proof that an executable came from that source.
+## Configure
 
-## Validation
+Installation requires three settings:
+
+- `invader_bin_dir` — absolute directory containing the qualified Invader executables;
+- `read_roots` — one absolute input root per line; and
+- `write_roots` — one absolute output or staging root per line.
+
+All roots must exist and be canonicalizable. Read and write roots must not overlap. Inputs must resolve beneath a read root; future mutating operations will resolve outputs beneath a distinct write root. Escaping symlinks and unexpected executable names are rejected.
+
+## Development status and releases
+
+This repository is intentionally iterative:
+
+- `main` is the live development line;
+- release tags identify tested, useful checkpoints;
+- a release only claims the contracts documented for that version; and
+- unfinished Invader coverage does not block improvements to working functionality.
+
+Version `v0.1.0` qualifies the three current contracts, including an end-to-end `invader-info` overview check against the documented external Beaver Creek fixture. It does **not** claim universal map compatibility or qualify cache-build apply, extraction, mutation, or every Invader frontend.
+
+Read the [qualification record](docs/invader-0.55.0-qualification.md) for exact evidence and limitations. The [release policy](docs/release-policy.md) explains why extension artifact identity and separately installed Invader binary provenance are distinct claims.
+
+## Validate
 
 ```sh
+python3 scripts/check-release-metadata.py
 cargo fmt --check
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
@@ -38,7 +84,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/protocol-smoke.py target/release/omegon-halo-invader
 ```
 
-Tests use synthetic executables and project-authored files by default. An operator-supplied Beaver Creek compatibility fixture can be checked without copying it into the repository:
+Ordinary tests use synthetic executables and project-authored files. A legally held Beaver Creek fixture can be checked without copying it into this repository:
 
 ```sh
 HALO_RESOURCE_ROOT=/path/to/acquisition \
@@ -46,18 +92,16 @@ HALO_INVADER_BIN_DIR=/path/to/invader/bin \
 python3 scripts/qualify-beavercreek.py
 ```
 
-The opt-in script verifies the qualified fixture SHA-256 before invoking the release extension and checks only sanitized overview metadata. Restricted qualification artifacts must remain under `HALO_RESOURCE_ROOT` and must never be committed.
+The script verifies the known fixture SHA-256 before invoking the extension and records only sanitized overview metadata. Restricted qualification artifacts must remain outside Git beneath `HALO_RESOURCE_ROOT`.
 
-## Release and qualification status
+## Security and process boundaries
 
-Version 0.1.0 is an initial, deliberately narrow extension release. It qualifies the three contracts listed above, including Beaver Creek overview inspection on the documented external fixture. It does not qualify every Invader frontend, universal map compatibility, cache-build apply, extraction, or mutation. See [`docs/invader-0.55.0-qualification.md`](docs/invader-0.55.0-qualification.md) for the evidence and [`docs/release-policy.md`](docs/release-policy.md) for provenance boundaries.
+Each tool owns its executable and complete argument schema. The extension provides no generic executable selector, argv passthrough, or shell surface. Child processes use argument arrays, null stdin, piped and bounded output, and operation-specific timeouts. Unknown JSON fields are rejected.
 
-The `v0.1.0` release tag and artifacts are unsigned. Published checksums establish artifact identity only; they do not prove the provenance of separately installed Invader binaries.
-
-## Support and security
-
-Report ordinary defects through the repository issue tracker. Report suspected vulnerabilities privately according to [`SECURITY.md`](SECURITY.md). Include the extension version, operating system, Invader identity, affected tool, and the smallest synthetic reproduction. Do not attach proprietary Halo content.
+Report ordinary defects through the [issue tracker](https://github.com/cwilson613/omegon-halo-invader/issues). Report suspected vulnerabilities privately according to [SECURITY.md](SECURITY.md). Do not attach proprietary Halo content.
 
 ## License and content
 
-This extension is licensed under GPL-3.0-only. Invader 0.55.0 is GPL-3.0-only and remains a separate process and installation. No Invader binaries, Halo executables, maps, tags, textures, sounds, HEK packages, or unclear-rights derivatives are bundled or relicensed. Operators must supply content and executables they are authorized to use.
+This extension is GPL-3.0-only. Invader 0.55.0 is also GPL-3.0-only and remains an independently installed process suite.
+
+No Invader binaries, Halo executables, maps, tags, textures, sounds, HEK packages, or unclear-rights derivatives are bundled or relicensed. Operators must supply content and executables they are authorized to use.
