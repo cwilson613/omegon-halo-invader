@@ -16,7 +16,9 @@ The extension checks fixed executable identities and invokes each executable wit
 | Root containment and symlink escape | Implemented/tested | Rust unit tests |
 | Exact source identity rejection | Implemented/tested | exact `0.55.0.r4134.33518109` match in Rust and protocol tests |
 | Linux source build | Locally qualified | pinned source/submodule build and real protocol probe described below |
-| Process timeout/output bounds | Implemented | bounded runner; synthetic test coverage pending expansion |
+| `invader-info` overview CLI mapping | Implemented/tested | explicit `--type overview`; protocol fixture asserts the complete argument sequence |
+| Build-plan CLI normalization | Implemented/tested | Xbox → `xbox-ntsc`, PC → `gbx-retail`, MCC → `mcc-cea`; scenario is normalized relative to the selected tags directory |
+| Process timeout/output bounds | Implemented | bounded runner; synthetic edge-case coverage remains pending expansion |
 | `invader-info` DTO mapping | Implemented against synthetic output | protocol tests |
 | Real map fixtures | Not qualified | requires permitted `HALO_RESOURCE_ROOT` artifacts |
 | Cache build apply | Unavailable | plan-only contract |

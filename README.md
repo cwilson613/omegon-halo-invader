@@ -5,8 +5,8 @@ A GPL-3.0-only Omegon extension exposing typed, bounded workflows from Invader *
 ## Supported contracts
 
 - `halo_invader_probe` verifies exact executable names and release version.
-- `halo_invader_map_inspect` executes a bounded `invader-info` inspection and returns extension-owned JSON.
-- `halo_invader_build_plan` validates and normalizes a cache-build request without mutation.
+- `halo_invader_map_inspect` executes an explicit `invader-info --type overview <map>` query and returns extension-owned JSON.
+- `halo_invader_build_plan` validates a scenario and tags directory, maps the high-level Xbox/PC/MCC selection to an explicit Invader target, and previews the complete normalized invocation without mutation.
 
 Build apply and extraction are unavailable. Ringhopper remains the preferred structured read-only inspector; this extension owns legacy construction and transformation workflows.
 

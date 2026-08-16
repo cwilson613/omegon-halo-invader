@@ -65,6 +65,21 @@ impl RootPolicy {
         Ok(canonical)
     }
 
+    pub fn read_directory(&self, path: &Path) -> Result<PathBuf, String> {
+        let canonical = path
+            .canonicalize()
+            .map_err(|_| "input directory does not exist".to_string())?;
+        if !canonical.is_dir()
+            || !self
+                .read_roots
+                .iter()
+                .any(|root| canonical.starts_with(root))
+        {
+            return Err("input must be a directory beneath a configured read root".into());
+        }
+        Ok(canonical)
+    }
+
     pub fn write_path(&self, path: &Path) -> Result<PathBuf, String> {
         if path.components().any(|c| matches!(c, Component::ParentDir)) {
             return Err("output path must not contain parent traversal".into());
@@ -133,7 +148,7 @@ pub struct MapInspectRequest {
     pub map_path: PathBuf,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 pub enum CacheEngine {
     Xbox,
@@ -141,10 +156,21 @@ pub enum CacheEngine {
     Mcc,
 }
 
+impl CacheEngine {
+    pub fn invader_target(self) -> &'static str {
+        match self {
+            Self::Xbox => "xbox-ntsc",
+            Self::Pc => "gbx-retail",
+            Self::Mcc => "mcc-cea",
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BuildPlanRequest {
     pub scenario_path: PathBuf,
+    pub tags_directory: PathBuf,
     pub output_path: PathBuf,
     pub engine: CacheEngine,
 }
@@ -173,6 +199,13 @@ mod tests {
         assert!(policy
             .read_file(&tmp.path().join("read/escape.map"))
             .is_err());
+    }
+
+    #[test]
+    fn cache_engines_map_to_explicit_invader_targets() {
+        assert_eq!(CacheEngine::Xbox.invader_target(), "xbox-ntsc");
+        assert_eq!(CacheEngine::Pc.invader_target(), "gbx-retail");
+        assert_eq!(CacheEngine::Mcc.invader_target(), "mcc-cea");
     }
 
     #[test]

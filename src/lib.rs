@@ -110,15 +110,21 @@ impl HaloInvader {
         let map = policy
             .read_file(&request.map_path)
             .map_err(Error::invalid_params)?;
-        let map_arg = map
-            .to_str()
-            .ok_or_else(|| Error::invalid_params("map path must be UTF-8"))?;
-        let output = run_bounded(&executable, &[map_arg], INSPECT_TIMEOUT).await?;
+        let map_arg = path_as_utf8(&map, "map path")?;
+        let output = run_bounded(
+            &executable,
+            &["--type", "overview", map_arg],
+            INSPECT_TIMEOUT,
+        )
+        .await?;
         let fields = parse_info_fields(&output.stdout);
+        let scenario_name = fields.get("scenario_name").cloned();
+        let engine = fields.get("engine").cloned();
+        let build_string = fields.get("build_string").cloned();
         Ok(json!({
             "schema_version": 1,
-            "source": {"tool": "invader-info", "version": QUALIFIED_VERSION},
-            "map": {"path": map, "name": fields.get("name"), "engine": fields.get("engine"), "build": fields.get("build")},
+            "source": {"tool": "invader-info", "version": QUALIFIED_VERSION, "query": "overview"},
+            "map": {"path": map, "scenario_name": scenario_name, "engine": engine, "build_string": build_string},
             "observations": fields
         }))
     }
@@ -132,6 +138,24 @@ impl HaloInvader {
         let scenario = policy
             .read_file(&request.scenario_path)
             .map_err(Error::invalid_params)?;
+        if scenario.extension().and_then(|value| value.to_str()) != Some("scenario") {
+            return Err(Error::invalid_params(
+                "build input must use the .scenario extension",
+            ));
+        }
+        let tags_directory = policy
+            .read_directory(&request.tags_directory)
+            .map_err(Error::invalid_params)?;
+        if !scenario.starts_with(&tags_directory) {
+            return Err(Error::invalid_params(
+                "scenario must be beneath the selected tags directory",
+            ));
+        }
+        let relative_scenario = scenario
+            .strip_prefix(&tags_directory)
+            .map_err(|_| Error::invalid_params("scenario is outside tags directory"))?
+            .with_extension("");
+        let relative_scenario = path_as_utf8(&relative_scenario, "relative scenario path")?;
         let output = policy
             .write_path(&request.output_path)
             .map_err(Error::invalid_params)?;
@@ -140,11 +164,25 @@ impl HaloInvader {
                 "build output must use the .map extension",
             ));
         }
+        let invader_target = request.engine.invader_target();
         Ok(json!({
             "schema_version": 1,
             "operation": "cache_build",
             "executable": "invader-build",
-            "normalized_request": {"scenario_path": scenario, "output_path": output, "engine": request.engine},
+            "normalized_request": {
+                "scenario_path": scenario,
+                "tags_directory": tags_directory,
+                "relative_scenario": relative_scenario,
+                "output_path": output,
+                "engine": request.engine,
+                "invader_target": invader_target
+            },
+            "invocation_preview": [
+                "invader-build", "--game-engine", invader_target,
+                "--tags", tags_directory,
+                "--output", output,
+                relative_scenario
+            ],
             "read_only": true,
             "apply_available": false,
             "qualification": {"version": QUALIFIED_VERSION, "commit": QUALIFIED_COMMIT}
@@ -256,6 +294,11 @@ fn parse_config(values: &HashMap<String, Value>) -> Result<ConfigSnapshot, Strin
     Ok(snapshot)
 }
 
+fn path_as_utf8<'a>(path: &'a Path, label: &str) -> omegon_extension::Result<&'a str> {
+    path.to_str()
+        .ok_or_else(|| Error::invalid_params(format!("{label} must be UTF-8")))
+}
+
 fn matches_qualified_identity(line: &str) -> bool {
     line == "Invader 0.55.0.r4134.33518109"
 }
@@ -279,7 +322,7 @@ fn tool_definitions() -> Value {
     json!([
         {"name":"halo_invader_probe","label":"Probe Invader 0.55.0","description":"Verify exact qualified Invader executable identities and version.","parameters":{"type":"object","properties":{},"additionalProperties":false}},
         {"name":"halo_invader_map_inspect","label":"Inspect Halo map with Invader","description":"Run bounded invader-info metadata inspection.","parameters":{"type":"object","properties":{"map_path":{"type":"string"}},"required":["map_path"],"additionalProperties":false}},
-        {"name":"halo_invader_build_plan","label":"Plan Invader cache build","description":"Validate and normalize a cache build without executing it.","parameters":{"type":"object","properties":{"scenario_path":{"type":"string"},"output_path":{"type":"string"},"engine":{"type":"string","enum":["xbox","pc","mcc"]}},"required":["scenario_path","output_path","engine"],"additionalProperties":false}}
+        {"name":"halo_invader_build_plan","label":"Plan Invader cache build","description":"Validate and normalize a cache build without executing it.","parameters":{"type":"object","properties":{"scenario_path":{"type":"string"},"tags_directory":{"type":"string"},"output_path":{"type":"string"},"engine":{"type":"string","enum":["xbox","pc","mcc"]}},"required":["scenario_path","tags_directory","output_path","engine"],"additionalProperties":false}}
     ])
 }
 
