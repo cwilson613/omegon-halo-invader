@@ -5,6 +5,7 @@
 - Release: `0.55.0`
 - Source commit: `33518109f2d7d1694a41b4ea7e957d244eb1866f`
 - License: GPL-3.0-only
+- Frontend inventory: [`invader-0.55.0-tool-inventory.md`](invader-0.55.0-tool-inventory.md) accounts for all 26 user-facing source programs and distinguishes existence from extension qualification.
 
 The extension checks fixed executable identities and invokes each executable with Invader's documented `-i` identity option. It requires the exact first line `Invader 0.55.0.r4134.33518109`, binding the release, revision count, and abbreviated qualified commit. This is stronger than a release-number-only check, but the locally built executable hashes below remain host/build-environment specific rather than portable release identities.
 

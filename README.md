@@ -10,6 +10,8 @@ A GPL-3.0-only Omegon extension exposing typed, bounded workflows from Invader *
 
 Build apply and extraction are unavailable. Ringhopper remains the preferred structured read-only inspector; this extension owns legacy construction and transformation workflows.
 
+Invader 0.55.0 contains 26 user-facing programs. The initial three extension contracts are a deliberately narrow qualified subset, not an accounting of the suite. See [`docs/invader-0.55.0-tool-inventory.md`](docs/invader-0.55.0-tool-inventory.md) for the complete frontend matrix, mutation classification, qualification state, and prioritized contract roadmap.
+
 ## Configuration
 
 `invader_bin_dir` is an absolute directory containing qualified executables. `read_roots` and `write_roots` are newline-separated absolute directories. They must exist, be canonicalizable, and not overlap. Inputs resolve beneath read roots; future outputs resolve beneath distinct write roots.

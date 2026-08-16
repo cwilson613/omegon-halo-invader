@@ -330,50 +330,42 @@ fn tool_definitions() -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
-    use std::os::unix::fs::PermissionsExt;
-    use tempfile::tempdir;
-
-    fn synthetic_executable(body: &str) -> (tempfile::TempDir, PathBuf) {
-        let directory = tempdir().expect("create temporary executable directory");
-        let executable = directory.path().join("synthetic-invader");
-        fs::write(&executable, format!("#!/bin/sh\nset -eu\n{body}\n"))
-            .expect("write synthetic executable");
-        let mut permissions = fs::metadata(&executable)
-            .expect("read synthetic executable metadata")
-            .permissions();
-        permissions.set_mode(0o700);
-        fs::set_permissions(&executable, permissions).expect("make synthetic executable runnable");
-        (directory, executable)
-    }
 
     #[tokio::test]
     async fn bounded_runner_times_out_and_kills_child() {
-        let (_directory, executable) = synthetic_executable("while :; do :; done");
-        let error = run_bounded(&executable, &[], Duration::from_millis(25))
-            .await
-            .expect_err("slow child must time out");
+        let error = run_bounded(
+            Path::new("/bin/sh"),
+            &["-c", "while :; do :; done"],
+            Duration::from_millis(25),
+        )
+        .await
+        .expect_err("slow child must time out");
         assert_eq!(error.code(), ErrorCode::Timeout);
         assert_eq!(error.message(), "Invader operation timed out");
     }
 
     #[tokio::test]
     async fn bounded_runner_rejects_stdout_overflow() {
-        let (_directory, executable) =
-            synthetic_executable("head -c 262145 /dev/zero | tr '\\000' x");
-        let error = run_bounded(&executable, &[], Duration::from_secs(5))
-            .await
-            .expect_err("oversized stdout must fail");
+        let error = run_bounded(
+            Path::new("/bin/sh"),
+            &["-c", "head -c 262145 /dev/zero | tr '\\000' x"],
+            Duration::from_secs(5),
+        )
+        .await
+        .expect_err("oversized stdout must fail");
         assert_eq!(error.code(), ErrorCode::InternalError);
         assert_eq!(error.message(), "Invader output exceeded capture limit");
     }
 
     #[tokio::test]
     async fn bounded_runner_reports_bounded_failure_diagnostic() {
-        let (_directory, executable) = synthetic_executable("echo 'synthetic failure' >&2; exit 7");
-        let error = run_bounded(&executable, &[], Duration::from_secs(5))
-            .await
-            .expect_err("nonzero exit must fail");
+        let error = run_bounded(
+            Path::new("/bin/sh"),
+            &["-c", "echo 'synthetic failure' >&2; exit 7"],
+            Duration::from_secs(5),
+        )
+        .await
+        .expect_err("nonzero exit must fail");
         assert_eq!(error.code(), ErrorCode::InternalError);
         assert_eq!(
             error.message(),
@@ -383,10 +375,13 @@ mod tests {
 
     #[tokio::test]
     async fn bounded_runner_rejects_non_utf8_output() {
-        let (_directory, executable) = synthetic_executable("printf '\\377'");
-        let error = run_bounded(&executable, &[], Duration::from_secs(5))
-            .await
-            .expect_err("non-UTF-8 stdout must fail");
+        let error = run_bounded(
+            Path::new("/bin/sh"),
+            &["-c", "printf '\\377'"],
+            Duration::from_secs(5),
+        )
+        .await
+        .expect_err("non-UTF-8 stdout must fail");
         assert_eq!(error.code(), ErrorCode::InternalError);
         assert_eq!(error.message(), "Invader output was not UTF-8");
     }
