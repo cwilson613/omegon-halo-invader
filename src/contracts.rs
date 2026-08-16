@@ -209,6 +209,23 @@ mod tests {
     }
 
     #[test]
+    fn rejects_unexpected_and_escaping_executables() {
+        let tmp = tempdir().unwrap();
+        let bin = tmp.path().join("bin");
+        let read = tmp.path().join("read");
+        let write = tmp.path().join("write");
+        fs::create_dir_all(&bin).unwrap();
+        fs::create_dir_all(&read).unwrap();
+        fs::create_dir_all(&write).unwrap();
+        let outside = tmp.path().join("invader-info-real");
+        fs::write(&outside, b"synthetic").unwrap();
+        symlink(&outside, bin.join("invader-info")).unwrap();
+        let policy = RootPolicy::new(&bin, &[read], &[write]).unwrap();
+        assert!(policy.executable("arbitrary-tool").is_err());
+        assert!(policy.executable("invader-info").is_err());
+    }
+
+    #[test]
     fn rejects_unknown_fields() {
         assert!(serde_json::from_value::<MapInspectRequest>(
             serde_json::json!({"map_path":"a", "argv":[]})

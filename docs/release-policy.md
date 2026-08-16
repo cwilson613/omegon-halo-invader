@@ -23,7 +23,7 @@ A future release may provide cryptographic evidence for two separate supply-chai
 1. **Extension provenance** proves which repository revision produced an extension artifact.
 2. **Invader binary provenance** proves which reviewed Invader source revision produced each executable accepted by the extension.
 
-Signing an extension tag or artifact alone does not establish the provenance of an operator-installed Invader executable. The current `--version` probe is an identity gate, not a source-provenance proof.
+Signing an extension tag or artifact alone does not establish the provenance of an operator-installed Invader executable. The current exact `-i` identity probe binds the reported release and abbreviated source commit, but it is not a cryptographic source-provenance proof.
 
 ### Signed extension release
 

@@ -18,7 +18,8 @@ The extension checks fixed executable identities and invokes each executable wit
 | Linux source build | Locally qualified | pinned source/submodule build and real protocol probe described below |
 | `invader-info` overview CLI mapping | Implemented/tested | explicit `--type overview`; protocol fixture asserts the complete argument sequence |
 | Build-plan CLI normalization | Implemented/tested | Xbox → `xbox-ntsc`, PC → `gbx-retail`, MCC → `mcc-cea`; scenario is normalized relative to the selected tags directory |
-| Process timeout/output bounds | Implemented | bounded runner; synthetic edge-case coverage remains pending expansion |
+| Process timeout/output bounds | Implemented/tested | synthetic executables cover timeout/kill, stdout overflow, non-UTF-8 output, and bounded failure diagnostics |
+| Executable identity and containment | Implemented/tested | fixed names, regular-file requirement, and executable-root symlink escape rejection |
 | `invader-info` DTO mapping | Implemented against synthetic output | protocol tests |
 | Real map fixtures | Not qualified | requires permitted `HALO_RESOURCE_ROOT` artifacts |
 | Cache build apply | Unavailable | plan-only contract |
