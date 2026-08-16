@@ -20,8 +20,8 @@ The extension checks fixed executable identities and invokes each executable wit
 | Build-plan CLI normalization | Implemented/tested | Xbox → `xbox-ntsc`, PC → `gbx-retail`, MCC → `mcc-cea`; scenario is normalized relative to the selected tags directory |
 | Process timeout/output bounds | Implemented/tested | synthetic executables cover timeout/kill, stdout overflow, non-UTF-8 output, and bounded failure diagnostics |
 | Executable identity and containment | Implemented/tested | fixed names, regular-file requirement, and executable-root symlink escape rejection |
-| `invader-info` DTO mapping | Implemented against synthetic output | protocol tests |
-| Real map fixtures | Not qualified | requires permitted `HALO_RESOURCE_ROOT` artifacts |
+| `invader-info` DTO mapping | Qualified locally | synthetic protocol tests plus opt-in Beaver Creek compatibility qualification |
+| Real map fixtures | Locally qualified | operator-supplied Beaver Creek fixture; digest and sanitized observations below |
 | Cache build apply | Unavailable | plan-only contract |
 
 ## Local Linux build evidence
@@ -45,6 +45,32 @@ These hashes document this local build; they are not yet a cross-platform signed
 
 CMake's unrestricted install target expected every Invader frontend and therefore stopped at an unbuilt unrelated target. The controlled installation deliberately copied only the two built frontends and `libinvader.so`, then set runtime search paths for the local library and immutable Nix dependencies. This does not affect the successful compilation or execution evidence for the supported surface.
 
+## Beaver Creek compatibility evidence
+
+On 2026-08-16, the release extension and locally qualified Invader binaries inspected an operator-supplied `beavercreek.map` fixture stored outside this repository under `HALO_RESOURCE_ROOT`. The asset is not redistributable based on the available notice and is not committed or packaged.
+
+Qualified fixture identity:
+
+```text
+size     13,097,000 bytes
+sha256   fcbcf73a22fd2e819c5f670edb333eff529ca1b7980ebbffbf6b21cf12b56db4
+```
+
+Sanitized `invader-info --type overview` observations returned through `halo_invader_map_inspect`:
+
+```text
+scenario_name    beavercreek
+engine           Halo Custom Edition (Gearbox)
+build_string     01.00.00.0609
+map_type         Multiplayer (matches header)
+crc32            0x07B3876A (matches header)
+integrity        Clean
+stock_tag_order  Matched
+compressed       No
+```
+
+The extension emitted no non-protocol stdout. `scripts/qualify-beavercreek.py` reproduces this check only when `HALO_RESOURCE_ROOT` is explicitly set, verifies the fixture digest before execution, and otherwise exits successfully with a skip message. This evidence qualifies the overview inspection contract for this one fixture; it does not establish universal map compatibility or qualify cache-build apply.
+
 
 ## Restricted qualification procedure
 
@@ -54,4 +80,4 @@ CMake's unrestricted install target expected every Invader frontend and therefor
 4. Compare map observations with Ringhopper without either extension invoking the other.
 5. Record sanitized outcomes here; never record proprietary content or absolute operator paths.
 
-No real Halo fixture qualification has yet been claimed. The local Linux executable build and real-binary probe are qualified only for executable identity and protocol integration; they do not qualify map parsing or cache construction against restricted content.
+Real Halo fixture qualification is limited to the explicitly identified Beaver Creek map and the read-only overview observations recorded above. The local Linux executable build and real-binary probe qualify executable identity and protocol integration; cache construction remains unqualified and unavailable.

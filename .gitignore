@@ -1,3 +1,5 @@
 /target/
 /.omegon/
 *.tmp
+__pycache__/
+*.py[cod]

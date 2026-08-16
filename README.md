@@ -25,4 +25,12 @@ python3 -m unittest discover -s tests -v
 python3 scripts/protocol-smoke.py target/release/omegon-halo-invader
 ```
 
-Tests use synthetic executables and project-authored files only. Qualification with restricted Halo resources must remain under `HALO_RESOURCE_ROOT` and must never be committed.
+Tests use synthetic executables and project-authored files by default. An operator-supplied Beaver Creek compatibility fixture can be checked without copying it into the repository:
+
+```sh
+HALO_RESOURCE_ROOT=/path/to/acquisition \
+HALO_INVADER_BIN_DIR=/path/to/invader/bin \
+python3 scripts/qualify-beavercreek.py
+```
+
+The opt-in script verifies the qualified fixture SHA-256 before invoking the release extension and checks only sanitized overview metadata. Restricted qualification artifacts must remain under `HALO_RESOURCE_ROOT` and must never be committed.
